@@ -1,0 +1,29 @@
+{% extends 'desk/base.html' %}
+{% block title %}Вход · HelpDesk{% endblock %}
+{% block public_layout %}
+  {% if demo_mode %}
+    <div class="entry-heading">
+      <h1>Войти в HelpDesk</h1>
+      <p>Выберите роль. Кабинет откроется сразу, без пароля.</p>
+    </div>
+    {% include 'desk/messages.html' %}
+    <form class="entry-role-list" method="post" action="{% url 'demo_login' %}" aria-label="Вход в деморежим">
+      {% csrf_token %}
+      {% include 'desk/entry_role.html' with role='user' title='Пользователь' description='Подайте заявку и посмотрите ответы поддержки.' action='Открыть личный кабинет' glyph='user' %}
+      {% include 'desk/entry_role.html' with role='staff' title='Администратор' description='Посмотрите очередь, ответьте на заявку и обновите её статус.' action='Открыть панель администратора' glyph='inbox' %}
+    </form>
+    <details class="entry-account"{% if form.errors %} open{% endif %}>
+      <summary>Войти по логину и паролю</summary>
+      <div class="entry-signin">
+        {% include 'desk/signin_form.html' %}
+      </div>
+    </details>
+  {% else %}
+    <section class="entry-signin standalone-auth" aria-labelledby="signin-heading">
+      {% include 'desk/messages.html' %}
+      <h1 id="signin-heading">Вход в рабочий кабинет</h1>
+      <p class="auth-lead">Введите логин и пароль. HelpDesk откроет кабинет вашей роли.</p>
+      {% include 'desk/signin_form.html' %}
+    </section>
+  {% endif %}
+{% endblock %}

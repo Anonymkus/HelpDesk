@@ -1,0 +1,37 @@
+{% extends 'desk/base.html' %}
+{% block title %}Статистика · HelpDesk{% endblock %}
+{% block breadcrumb %}Статистика{% endblock %}
+{% block content %}
+  <header class="page-header dashboard-header">
+    <div><h1>Статистика заявок</h1><p>Сводка по всем обращениям в службу поддержки</p></div>
+    <a class="btn primary" href="{% url 'staff_tickets' %}">Открыть очередь →</a>
+  </header>
+  <div class="metrics staff-metrics" aria-label="Сводные показатели">
+    <a class="metric" href="{% url 'staff_tickets' %}"><span class="metric-text"><span>Всего заявок</span><strong>{{ counters.total }}</strong></span></a>
+    <a class="metric" href="{% url 'staff_tickets' %}?status=new"><span class="metric-text"><span>Новые</span><strong>{{ counters.new }}</strong></span></a>
+    <a class="metric" href="{% url 'staff_tickets' %}?status=working"><span class="metric-text"><span>В работе</span><strong>{{ counters.working }}</strong></span></a>
+    <a class="metric" href="{% url 'staff_tickets' %}?status=done"><span class="metric-text"><span>Выполнены</span><strong>{{ counters.done }}</strong></span></a>
+    <a class="metric" href="{% url 'staff_tickets' %}?status=closed"><span class="metric-text"><span>Закрыты</span><strong>{{ counters.closed }}</strong></span></a>
+  </div>
+  <div class="two-columns dashboard-columns">
+    <section class="panel padded">
+      <h2>Распределение по статусам</h2>
+      <ul class="chart">
+        {% for row in status_rows %}<li>
+          <a class="chart-label" href="{% url 'staff_tickets' %}?status={{ row.code }}">{{ row.label }}</a>
+          <span class="chart-track" aria-hidden="true"><span class="chart-fill fill-{{ row.code }}" style="width: {{ row.percent }}%"></span></span>
+          <strong>{{ row.count }}</strong>
+        </li>{% endfor %}
+      </ul>
+    </section>
+    <section class="panel padded urgency">
+      <h2>Срочные обращения</h2>
+      <a href="{% url 'staff_tickets' %}?priority=critical"><span style="color: red;">Критический приоритет</span><strong>{{ counters.critical }}</strong></a>
+      <a href="{% url 'staff_tickets' %}?priority=high"><span style="color: orange;">Высокий приоритет</span><strong>{{ counters.high }}</strong></a>
+    </section>
+  </div>
+  <section class="panel list-panel">
+    <header class="panel-header"><h2>Последние заявки</h2></header>
+    {% include 'desk/ticket_table.html' %}
+  </section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'desk/base.html' %}
+{% block title %}Новая заявка · HelpDesk{% endblock %}
+{% block breadcrumb %}Новая заявка{% endblock %}
+{% block content %}
+  <a class="text-link back-link" href="{% if user.is_staff %}{% url 'staff_tickets' %}{% else %}{% url 'my_tickets' %}{% endif %}">{% include 'desk/icon.html' with name='back' %}К списку заявок</a>
+  <header class="page-header"><div><h1>Новая заявка</h1><p>Расскажите, с чем нужна помощь.</p></div></header>
+  <div class="two-columns form-layout">
+    <section class="panel padded">
+      <form method="post" class="stack">{% csrf_token %}{{ form.non_field_errors }}
+        {% include 'desk/field.html' with field=form.title show_required=True %}
+        {% include 'desk/field.html' with field=form.description show_required=True %}
+        <div class="form-row">
+          {% include 'desk/field.html' with field=form.category show_required=True %}
+          {% include 'desk/field.html' with field=form.priority show_required=True %}
+        </div>
+        {% include 'desk/field.html' with field=form.reported_on show_required=True %}
+        <div><button class="btn primary" type="submit">Отправить заявку {% include 'desk/icon.html' with name='arrow' %}</button></div>
+      </form>
+    </section>
+    <aside class="panel padded help-aside">
+      <span class="metric-icon tone-green">{% include 'desk/icon.html' with name='bubble' %}</span>
+      <h2>Что указать в описании</h2>
+      <ul><li>Что вы пытались сделать.</li><li>Какая ошибка возникла и когда.</li><li>Какие шаги уже пробовали.</li></ul>
+    </aside>
+  </div>
+{% endblock %}

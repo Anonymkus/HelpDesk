@@ -1,0 +1,16 @@
+{% extends 'desk/base.html' %}
+{% block title %}Регистрация · HelpDesk{% endblock %}
+{% block public %}
+  <h1>Создать аккаунт</h1>
+  <p class="auth-lead">Зарегистрируйтесь, чтобы отправлять заявки в поддержку.</p>
+  <form method="post" class="stack auth-form">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% include 'desk/field.html' with field=form.username %}
+    {% include 'desk/field.html' with field=form.email %}
+    <div class="form-row">{% include 'desk/field.html' with field=form.first_name %}{% include 'desk/field.html' with field=form.last_name %}</div>
+    {% include 'desk/field.html' with field=form.password1 %}
+    {% include 'desk/field.html' with field=form.password2 %}
+    <button class="btn primary login-submit" type="submit">Зарегистрироваться {% include 'desk/icon.html' with name='arrow' %}</button>
+  </form>
+  <p class="auth-footer">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+{% endblock %}

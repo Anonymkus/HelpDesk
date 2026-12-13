@@ -1,0 +1,69 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0011ff">
+  <title>{% block title %}HelpDesk{% endblock %}</title>
+  <link rel="icon" href="{% static 'desk/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'desk/style.css' %}">
+  <script src="{% static 'desk/app.js' %}" defer></script>
+</head>
+<body class="{% if user.is_authenticated %}app-body{% else %}public-body{% endif %}">
+<a class="skip-link" href="#main">К основному содержимому</a>
+{% if user.is_authenticated %}
+  <div class="mobile-head">
+    <a class="brand" href="{% url 'home' %}">Help<span>Desk</span></a>
+    <button class="menu-toggle icon-button" type="button" aria-label="Меню" aria-controls="navigation" aria-expanded="false">{% include 'desk/icon.html' with name='menu' %}</button>
+  </div>
+  <aside class="sidebar" id="navigation">
+    <a class="brand desktop-brand" href="{% url 'home' %}">Help<span>Desk</span></a>
+    <nav class="nav" aria-label="Основная навигация">
+      <p class="nav-caption">{% if user.is_staff %}Рабочее место{% else %}Личный кабинет{% endif %}</p>
+      {% if user.is_staff %}
+        <a href="{% url 'staff_dashboard' %}" {% if section == 'staff_dashboard' %}aria-current="page"{% endif %}>{% include 'desk/icon.html' with name='chart' %}Статистика</a>
+        <a href="{% url 'staff_tickets' %}" {% if section == 'staff_tickets' %}aria-current="page"{% endif %}>{% include 'desk/icon.html' with name='inbox' %}Все заявки</a>
+      {% else %}
+        <a href="{% url 'home' %}" {% if section == 'home' %}aria-current="page"{% endif %}>{% include 'desk/icon.html' with name='home' %}Главная</a>
+        <a href="{% url 'my_tickets' %}" {% if section == 'my_tickets' %}aria-current="page"{% endif %}>{% include 'desk/icon.html' with name='ticket' %}Мои заявки</a>
+      {% endif %}
+      <a href="{% url 'profile' %}" {% if section == 'profile' %}aria-current="page"{% endif %}>{% include 'desk/icon.html' with name='user' %}Профиль</a>
+    </nav>
+    {% if not user.is_staff %}<a class="btn sidebar-cta" href="{% url 'create_ticket' %}">{% include 'desk/icon.html' with name='plus' %}Новая заявка</a>{% endif %}
+    {% if demo_mode %}
+      <form class="demo-switch" method="post" action="{% url 'demo_login' %}">
+        {% csrf_token %}
+        <button type="submit" name="role" value="{% if user.is_staff %}user{% else %}staff{% endif %}">
+          {% include 'desk/icon.html' with name='user' %}
+          {% if user.is_staff %}Войти как пользователь{% else %}Войти как администратор{% endif %}
+        </button>
+      </form>
+    {% endif %}
+    <div class="sidebar-account">
+      <div class="avatar" aria-hidden="true">{% firstof user.first_name|slice:':1'|upper user.username|slice:':1'|upper %}</div>
+      <div class="account-text"><strong>{% firstof user.get_full_name user.username %}</strong><small>{% if user.is_staff %}Администратор{% else %}Пользователь{% endif %}</small></div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="icon-button sign-out" type="submit" aria-label="Выйти" title="Выйти">{% include 'desk/icon.html' with name='logout' %}</button></form>
+    </div>
+  </aside>
+  <main id="main" class="workspace">
+    <div class="top-line"><span>HelpDesk</span>{% include 'desk/icon.html' with name='chevron' %}<span>{% block breadcrumb %}Рабочее пространство{% endblock %}</span>{% if demo_mode %}<span class="demo-indicator">Деморежим</span>{% endif %}</div>
+    {% include 'desk/messages.html' %}
+    {% block content %}{% endblock %}
+  </main>
+{% else %}
+  <header class="public-head">
+    <a class="brand" href="{% url 'login' %}">Help<span>Desk</span></a>
+    {% if demo_mode %}<span class="entry-mode">Демонстрация</span>{% endif %}
+  </header>
+  <main id="main" class="public-main">
+    {% block public_layout %}
+      <section class="auth-inner entry-signin standalone-auth">
+        {% include 'desk/messages.html' %}
+        {% block public %}{% endblock %}
+      </section>
+    {% endblock %}
+  </main>
+{% endif %}
+</body>
+</html>

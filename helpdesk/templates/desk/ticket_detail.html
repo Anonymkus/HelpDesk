@@ -1,0 +1,64 @@
+{% extends 'desk/base.html' %}
+{% block title %}{{ ticket.number }} · HelpDesk{% endblock %}
+{% block breadcrumb %}{{ ticket.number }}{% endblock %}
+{% block content %}
+  <a class="text-link back-link" href="{% if user.is_staff %}{% url 'staff_tickets' %}{% else %}{% url 'my_tickets' %}{% endif %}">{% include 'desk/icon.html' with name='back' %}К списку заявок</a>
+  <header class="page-header detail-header">
+    <div><div class="detail-kicker"><span class="ticket-code">{{ ticket.number }}</span>{% include 'desk/status.html' %}</div><h1>{{ ticket.title }}</h1></div>
+  </header>
+  <div class="two-columns detail-layout">
+    <div class="main-column">
+      <section class="panel padded"><h2>Описание проблемы</h2><div class="prose ticket-description">{{ ticket.description }}</div></section>
+      <section class="panel padded conversation" id="conversation">
+        <h2>Переписка</h2>
+        {% if thread %}
+          <ol class="thread">
+            {% for comment in thread %}
+              <li class="thread-item{% if comment.author.is_staff %} support-reply{% endif %}">
+                <span class="avatar" aria-hidden="true">{% firstof comment.author.first_name|slice:':1'|upper comment.author.username|slice:':1'|upper %}</span>
+                <div class="thread-body">
+                  <div class="thread-meta"><strong>{% firstof comment.author.get_full_name comment.author.username %}</strong>{% if comment.author.is_staff %}<span class="reply-label">Поддержка</span>{% endif %}<time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:'d.m.Y, H:i' }}</time></div>
+                  <div class="prose">{{ comment.body }}</div>
+                </div>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}<p class="muted">Сообщений пока нет.</p>{% endif %}
+        <form method="post" action="{% url 'add_comment' ticket.pk %}" class="stack comment-form">{% csrf_token %}{{ comment_form.non_field_errors }}
+          {% for field in comment_form %}{% include 'desk/field.html' %}{% endfor %}
+          <div><button type="submit" class="btn primary">Отправить сообщение</button></div>
+        </form>
+      </section>
+    </div>
+    <aside class="main-column">
+      {% if user.is_staff %}
+        <section class="panel padded">
+          <h2>Управление</h2>
+          <form method="post" class="stack" action="{% url 'update_ticket' ticket.pk %}">{% csrf_token %}{{ update_form.non_field_errors }}
+            {% for field in update_form %}{% include 'desk/field.html' %}{% endfor %}
+            <button type="submit" class="btn primary">Сохранить изменения</button>
+          </form>
+        </section>
+      {% endif %}
+      <section class="panel padded">
+        <h2>Сведения о заявке</h2>
+        <dl class="details-list">
+          <div><dt>Категория</dt><dd>{{ ticket.category }}</dd></div>
+          <div><dt>Приоритет</dt><dd>{% include 'desk/priority.html' %}</dd></div>
+          <div><dt>Дата создания</dt><dd>{{ ticket.reported_on|date:'d.m.Y' }}</dd></div>
+          <div><dt>Зарегистрирована</dt><dd>{{ ticket.created_at|date:'d.m.Y, H:i' }}</dd></div>
+        </dl>
+      </section>
+      {% if user.is_staff %}
+        <section class="panel padded">
+          <h2>Автор заявки</h2>
+          <dl class="details-list">
+            <div><dt>Имя</dt><dd>{% firstof ticket.owner.get_full_name ticket.owner.username %}</dd></div>
+            <div><dt>Логин</dt><dd>{{ ticket.owner.username }}</dd></div>
+            <div><dt>Электронная почта</dt><dd>{{ ticket.owner.email|default:'Не указана' }}</dd></div>
+          </dl>
+        </section>
+      {% endif %}
+    </aside>
+  </div>
+{% endblock %}

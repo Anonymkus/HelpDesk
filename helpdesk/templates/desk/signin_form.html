@@ -1,0 +1,10 @@
+<form method="post" class="stack auth-form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {{ form.role.errors }}
+  {% include 'desk/field.html' with field=form.username %}
+  {% include 'desk/field.html' with field=form.password %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <button type="submit" class="btn primary login-submit">Войти {% include 'desk/icon.html' with name='arrow' %}</button>
+</form>
+<p class="auth-footer">Впервые здесь? <a href="{% url 'register' %}">Создать аккаунт</a></p>

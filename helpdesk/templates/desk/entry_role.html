@@ -1,0 +1,9 @@
+<button type="submit" name="role" value="{{ role }}" class="entry-role entry-role-{{ role }}"
+        aria-labelledby="role-{{ role }}-title" aria-describedby="role-{{ role }}-help">
+  <span class="entry-role-icon">{% include 'desk/icon.html' with name=glyph %}</span>
+  <strong id="role-{{ role }}-title">{{ title }}</strong>
+  <span class="entry-role-help" id="role-{{ role }}-help">{{ description }}</span>
+  <span class="entry-role-action">
+    {{ action }} {% include 'desk/icon.html' with name='arrow' extra='entry-role-arrow' %}
+  </span>
+</button>

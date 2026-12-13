@@ -1,0 +1,21 @@
+{% extends 'desk/base.html' %}
+{% block title %}Главная · HelpDesk{% endblock %}
+{% block breadcrumb %}Главная{% endblock %}
+{% block content %}
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Здравствуйте, {{ user.first_name|default:user.username }}!</h1>
+      <p>Здесь можно создать заявку, проверить её статус или ответить поддержке.</p>
+      <a class="btn primary" href="{% url 'create_ticket' %}">+ Создать заявку</a>
+    </div>
+  </section>
+  <div class="metrics user-metrics" aria-label="Сводка по вашим заявкам">
+    <a href="{% url 'my_tickets' %}" class="metric"><span class="metric-text"><span>Все заявки</span><strong>{{ summary.total }}</strong></span>{% include 'desk/icon.html' with name='chevron' extra='metric-link' %}</a>
+    <div class="metric"><span class="metric-text"><span>Открытые</span><strong>{{ summary.active }}</strong></span></div>
+    <div class="metric"><span class="metric-text"><span>Решённые</span><strong>{{ summary.resolved }}</strong></span></div>
+  </div>
+  <section class="panel list-panel">
+    <header class="panel-header"><h2>Последние заявки</h2></header>
+    {% include 'desk/ticket_table.html' %}
+  </section>
+{% endblock %}

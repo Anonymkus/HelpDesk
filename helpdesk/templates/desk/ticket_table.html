@@ -1,0 +1,26 @@
+{% if tickets %}
+<div class="table-wrap">
+  <table class="ticket-table{% if admin_list %} with-owner{% endif %}">
+    <thead><tr><th scope="col">Заявка</th>{% if admin_list %}<th scope="col">Автор</th>{% endif %}<th scope="col">Статус</th><th scope="col">Приоритет</th><th scope="col">Создана</th></tr></thead>
+    <tbody>
+      {% for item in tickets %}
+      <tr>
+        <th scope="row" class="ticket-name">
+          <a href="{% url 'ticket_detail' item.pk %}"><span class="ticket-code">{{ item.number }}</span><strong>{{ item.title }}</strong><span class="ticket-category">{{ item.category }}</span></a>
+        </th>
+        {% if admin_list %}<td data-label="Автор"><span class="ticket-owner">{% firstof item.owner.get_full_name item.owner.username %}</span></td>{% endif %}
+        <td data-label="Статус">{% include 'desk/status.html' with ticket=item %}</td>
+        <td data-label="Приоритет">{% include 'desk/priority.html' with ticket=item %}</td>
+        <td class="table-date" data-label="Создана"><time datetime="{{ item.reported_on|date:'Y-m-d' }}">{{ item.reported_on|date:'d.m.Y' }}</time></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="empty-state">
+    <h3>{% if filter_form and request.GET %}Ничего не найдено{% else %}Заявок пока нет{% endif %}</h3>
+    {% if filter_form and request.GET %}<p>Измените запрос или сбросьте фильтры.</p>
+    {% elif not user.is_staff %}<p>Отправьте первую заявку, чтобы обратиться в поддержку.</p><a class="btn primary" href="{% url 'create_ticket' %}">Создать заявку</a>{% endif %}
+  </div>
+{% endif %}

@@ -1,0 +1,4 @@
+{% extends 'desk/base.html' %}
+{% block title %}{{ heading }} · HelpDesk{% endblock %}
+{% block content %}<section class="panel padded error-page"><p class="ticket-code">{{ code }}</p><h1>{{ heading }}</h1><p>{{ detail }}</p><a class="btn primary" href="{% url 'home' %}">На главную</a></section>{% endblock %}
+{% block public %}<p class="ticket-code">{{ code }}</p><h1>{{ heading }}</h1><p>{{ detail }}</p><a class="btn primary" href="{% url 'login' %}">Ко входу</a>{% endblock %}

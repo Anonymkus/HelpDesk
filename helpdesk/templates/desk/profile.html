@@ -1,0 +1,25 @@
+{% extends 'desk/base.html' %}
+{% block title %}Профиль · HelpDesk{% endblock %}
+{% block breadcrumb %}Профиль{% endblock %}
+{% block content %}
+<header class="page-header"><div><h1>Профиль</h1><p>Личные и контактные данные</p></div></header>
+<div class="two-columns form-layout">
+  <section class="panel padded">
+    <h2>Контактные данные</h2>
+    <form method="post" class="stack">{% csrf_token %}{{ form.non_field_errors }}
+      <div class="form-row">{% include 'desk/field.html' with field=form.first_name %}{% include 'desk/field.html' with field=form.last_name %}</div>
+      {% include 'desk/field.html' with field=form.email %}
+      <div><button class="btn primary" type="submit">Сохранить изменения</button></div>
+    </form>
+  </section>
+  <aside class="panel padded profile-aside">
+    <span class="avatar avatar-large" aria-hidden="true">{% firstof user.first_name|slice:':1'|upper user.username|slice:':1'|upper %}</span>
+    <h2 class="break-anywhere">{% firstof user.get_full_name user.username %}</h2>
+    <dl class="details-list">
+      <div><dt>Логин</dt><dd>{{ user.username }}</dd></div>
+      <div><dt>Роль</dt><dd>{% if user.is_staff %}Администратор{% else %}Пользователь{% endif %}</dd></div>
+      <div><dt>Дата регистрации</dt><dd>{{ user.date_joined|date:'d.m.Y' }}</dd></div>
+    </dl>
+  </aside>
+</div>
+{% endblock %}
