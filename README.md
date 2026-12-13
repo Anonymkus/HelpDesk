@@ -9,11 +9,11 @@
 ```cmd
 python -m venv .venv
 .venv\Scripts\activate.bat
-(.venv) cd helpdesk
-(.venv) .\helpdesk>python -m pip install -r requirements.txt
-(.venv) .\helpdesk>python manage.py migrate
-(.venv) .\helpdesk>python manage.py createsuperuser
-(.venv) .\helpdesk>python manage.py runserver
+cd helpdesk
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
 ```
 
 Откройте (http://127.0.0.1:8000/). Для авторизации за администратора используйте заданные логин и пароль суперпользователя. Для авторизации за пользователя зарегистрируйтесь.
